@@ -1,0 +1,146 @@
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", "Nirmala UI", "Noto Sans", "Noto Sans Devanagari",
+    "Noto Sans Telugu", "Segoe UI", system-ui, sans-serif;
+
+  --color-canvas: #f5f7fb;
+  --color-ink: #142033;
+  --color-muted: #5a677a;
+  --color-line: #e2e8f0;
+
+  --color-navy-50: #f2f6fb;
+  --color-navy-100: #e3ecf7;
+  --color-navy-200: #c6d8ee;
+  --color-navy-500: #2c5d96;
+  --color-navy-700: #173a64;
+  --color-navy-800: #102b4e;
+  --color-navy-900: #0b1f3a;
+  --color-navy-950: #07162b;
+
+  --color-safe: #0b7a55;
+  --color-safe-bg: #ecfdf5;
+  --color-safe-border: #a7e3c9;
+
+  --color-caution: #a15c07;
+  --color-caution-bg: #fff8e8;
+  --color-caution-border: #f4d28c;
+
+  --color-suspicious: #b93f0c;
+  --color-suspicious-bg: #fff4ec;
+  --color-suspicious-border: #f7c3a4;
+
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-danger-border: #f4b5ae;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -28px rgba(11, 31, 58, 0.3);
+  --shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 46px -26px rgba(11, 31, 58, 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-card;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger-soft {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-navy-900 text-white hover:bg-navy-800 active:bg-navy-950;
+  }
+
+  .btn-secondary {
+    @apply border border-navy-200 bg-white text-navy-900 hover:border-navy-500 hover:bg-navy-50;
+  }
+
+  .btn-ghost {
+    @apply text-navy-800 hover:bg-navy-50;
+  }
+
+  .btn-danger-soft {
+    @apply border border-danger-border bg-danger-bg text-danger hover:bg-red-100;
+  }
+
+  .input {
+    @apply block min-h-12 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-slate-400 transition-colors focus:border-navy-500 focus:ring-2 focus:ring-navy-100 focus:outline-none disabled:bg-slate-50;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-sm leading-relaxed text-muted;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-danger;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.16em] text-navy-500 uppercase;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold;
+  }
+
+  .section-heading {
+    @apply text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl;
+  }
+
+  .prose-link {
+    @apply font-semibold text-navy-700 underline decoration-navy-200 underline-offset-4 hover:decoration-navy-700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

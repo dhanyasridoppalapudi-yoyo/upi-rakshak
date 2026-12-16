@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UPI Rakshak</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: #142033;
+        background: #ffffff;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        color: #0b1f3a;
+      }
+      p {
+        margin: 8px 0 0;
+        color: #5a677a;
+        font-size: 13px;
+      }
+      ol {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #142033;
+      }
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 38px;
+        margin-top: 4px;
+        padding: 8px 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      button {
+        min-height: 40px;
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .primary {
+        border: 1px solid #0b1f3a;
+        background: #0b1f3a;
+        color: #ffffff;
+        width: 100%;
+      }
+      .secondary {
+        border: 1px solid #c6d8ee;
+        background: #ffffff;
+        color: #0b1f3a;
+        width: 100%;
+      }
+      #status {
+        margin-top: 8px;
+        min-height: 18px;
+        font-size: 12px;
+        color: #0b7a55;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>UPI RAKSHAK</h1>
+    <p>Check a suspicious message without leaving the page.</p>
+    <ol>
+      <li>Select the suspicious text on any webpage.</li>
+      <li>Right-click and choose <strong>Check with UPI Rakshak</strong>.</li>
+      <li>Read the compact result and open the full analysis if needed.</li>
+    </ol>
+    <label for="web-base">UPI Rakshak website address</label>
+    <input id="web-base" type="url" placeholder="http://127.0.0.1:8787" />
+    <button id="save" class="secondary" type="button">Save address</button>
+    <button id="open" class="primary" type="button">Open UPI Rakshak</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>
