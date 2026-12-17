@@ -10,6 +10,11 @@ import QrPage from "./pages/QrPage";
 import ReportsPage from "./pages/ReportsPage";
 import ResultPage from "./pages/ResultPage";
 import ReviewPage from "./pages/ReviewPage";
+import IntentPage from "./pages/IntentPage";
+import ConversationPage from "./pages/ConversationPage";
+import BeforePayPage from "./pages/BeforePayPage";
+import EmergencyPage from "./pages/EmergencyPage";
+import ToolsPage from "./pages/ToolsPage";
 
 function NotFoundPage() {
   const { t } = useI18n();
@@ -47,6 +52,11 @@ function resolvePage(path: string) {
   if (path === "/reports") return <ReportsPage />;
   if (path === "/dashboard") return <DashboardPage />;
   if (path === "/review") return <ReviewPage />;
+  if (path === "/tools") return <ToolsPage />;
+  if (path === "/intent") return <IntentPage />;
+  if (path === "/conversation") return <ConversationPage />;
+  if (path === "/before-pay") return <BeforePayPage />;
+  if (path === "/emergency") return <EmergencyPage />;
   return <NotFoundPage />;
 }
 

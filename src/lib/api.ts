@@ -108,6 +108,27 @@ export async function fetchDashboard(signal?: AbortSignal): Promise<DashboardDat
   return request<DashboardData>("/api/dashboard", { signal });
 }
 
+export interface CommunityIntelligenceData {
+  generatedAt: string;
+  total: number;
+  patterns: Array<{ key: string; count: number }>;
+  trends: Array<{ category: ReportCategory; thisWeek: number; lastWeek: number; delta: number }>;
+  recentHandles: Array<{
+    kind: "upi" | "phone";
+    handle: string;
+    count: number;
+    lastReported: string;
+    category: ReportCategory;
+  }>;
+  daily: Array<{ date: string; count: number }>;
+}
+
+export async function fetchCommunityIntelligence(
+  signal?: AbortSignal,
+): Promise<CommunityIntelligenceData> {
+  return request<CommunityIntelligenceData>("/api/intelligence", { signal });
+}
+
 export async function submitReport(input: ReportInput): Promise<ReportResponse> {
   return request<ReportResponse>("/api/reports", {
     method: "POST",

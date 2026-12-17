@@ -20,7 +20,9 @@ import type {
   ScoreExplanation,
   Thresholds,
   UnverifiedNote,
+  LanguageAnalysis,
 } from "./types";
+import { analyzeRegionalText } from "./regional";
 import { extractUrls } from "./urls";
 import {
   extractUpiIds,
@@ -325,6 +327,7 @@ export interface BuildResultInput {
   qr?: QrDetails;
   inputText?: string;
   model?: ModelAssessment;
+  languageAnalysis?: LanguageAnalysis;
 }
 
 /** Default model assessment: no model provider is active. */
@@ -410,6 +413,7 @@ export function buildResult(
     model,
     ruleCount: TEXT_RULES.length,
     version: ENGINE_VERSION,
+    ...(input.languageAnalysis ? { languageAnalysis: input.languageAnalysis } : {}),
   };
 }
 
@@ -461,7 +465,9 @@ export function analyzeMessage(
   if (typeof text !== "string" || text.trim().length === 0) {
     throw new EngineInputError("EMPTY_MESSAGE", "Enter a message to check.");
   }
-  const findings = collectTextFindings(text);
+  const baseFindings = collectTextFindings(text);
+  const regional = analyzeRegionalText(text, baseFindings);
+  const findings = regional.findings;
   const combos = computeCombos(findings);
 
   const extraUnverified: UnverifiedNote[] = [];
@@ -493,6 +499,7 @@ export function analyzeMessage(
       combos,
       extraUnverified,
       inputText: text,
+      languageAnalysis: regional.languageAnalysis,
     },
     options,
   );

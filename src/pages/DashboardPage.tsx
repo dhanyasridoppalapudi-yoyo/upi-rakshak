@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { ActivityChart, DonutChart } from "../components/Charts";
+import CommunityIntelligence from "../components/CommunityIntelligence";
 import { Notice, PageHeader, Spinner } from "../components/ui";
 import { useI18n, type TranslationKey } from "../i18n";
 import { fetchDashboard, type DashboardData } from "../lib/api";
@@ -280,6 +281,8 @@ export default function DashboardPage() {
             )}
           </>
         )}
+
+        <CommunityIntelligence />
       </div>
     </>
   );

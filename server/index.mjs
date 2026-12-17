@@ -10,6 +10,34 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const DIST_DIR = path.join(ROOT, "dist");
 
+export const REPORT_PATTERNS = [
+  { key: "kyc", re: /kyc|केवाईसी|కేవైసీ|கேஒய்சி|ಕೆವೈಸಿ/i },
+  { key: "otp_pin", re: /otp|upi\s*pin|m-?pin|पिन|పిన్|ஓடிபி/i },
+  { key: "refund_qr", re: /refund|qr|cashback|रिफंड|రీఫండ్|ரீஃபண்ட்|ರಿಫಂಡ್/i },
+  { key: "electricity", re: /electricity|power\s*(?:cut|bill)|disconnect|बिजली|విద్యుత్|కరెంట్|மின்சாரம்/i },
+  { key: "lottery", re: /lottery|prize|won|winner|लॉटरी|इनाम|లాటరీ|బహుమతి|பரிசு/i },
+  { key: "job", re: /job|investment|work from home|returns|task|नौकरी|ఉద్యోగం|పెట్టుబడి/i },
+  { key: "link", re: /https?:|www\.|\.xyz|\.top|\.club|link|लिंक|లింక్/i },
+  { key: "fake_support", re: /bank|support|customer\s*care|sbi|hdfc|icici|बैंक|బ్యాంక్|வங்கி/i },
+  { key: "payment_request", re: /pay|payment|send\s*money|transfer|collect|भुगतान|चुकाएं|చెల్లించండి/i },
+];
+
+export function aggregateReportPatterns(descriptions) {
+  const counts = new Map();
+  for (const description of descriptions) {
+    const text = String(description ?? "");
+    for (const pattern of REPORT_PATTERNS) {
+      pattern.re.lastIndex = 0;
+      if (!pattern.re.test(text)) continue;
+      counts.set(pattern.key, (counts.get(pattern.key) ?? 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
+    .slice(0, 8);
+}
+
 export const REPORT_CATEGORIES = [
   "fake_kyc",
   "electricity_scam",
@@ -360,6 +388,24 @@ export function createApp(options = {}) {
     activity: db.prepare(
       "SELECT date(created_at, '+330 minutes') AS day, COUNT(*) AS count FROM reports WHERE created_at >= ? GROUP BY day",
     ),
+    weekCategories: db.prepare(
+      "SELECT category, COUNT(*) AS count FROM reports WHERE created_at >= ? AND created_at < ? GROUP BY category",
+    ),
+    descriptions: db.prepare("SELECT description FROM reports"),
+    recentUpi: db.prepare(
+      `SELECT upi_id AS handle, COUNT(*) AS count, MAX(created_at) AS lastReported,
+        (SELECT category FROM reports r2 WHERE r2.upi_id = r.upi_id
+         GROUP BY category ORDER BY COUNT(*) DESC, category ASC LIMIT 1) AS category
+       FROM reports r WHERE upi_id IS NOT NULL AND created_at >= ?
+       GROUP BY upi_id ORDER BY lastReported DESC, count DESC LIMIT 8`,
+    ),
+    recentPhone: db.prepare(
+      `SELECT phone, COUNT(*) AS count, MAX(created_at) AS lastReported,
+        (SELECT category FROM reports r2 WHERE r2.phone = r.phone
+         GROUP BY category ORDER BY COUNT(*) DESC, category ASC LIMIT 1) AS category
+       FROM reports r WHERE phone IS NOT NULL AND created_at >= ?
+       GROUP BY phone ORDER BY lastReported DESC, count DESC LIMIT 5`,
+    ),
     insertFeedback: db.prepare(
       `INSERT INTO feedback
         (result_id, input_type, input_text, score, level, category, reason, rules_json, combos_json, model_json, created_at, status)
@@ -535,6 +581,68 @@ export function createApp(options = {}) {
       })),
       activity,
       recent: stmt.recent.all(8).map(publicReport),
+    });
+  });
+
+  // Community intelligence built only from real submitted reports.
+  app.get("/api/intelligence", (_req, res) => {
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString();
+    const today = istDateString(now);
+    const dailyStart = shiftDate(today, -29);
+    const activityStart = new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000).toISOString();
+    const dailyMap = new Map(stmt.activity.all(activityStart).map((row) => [row.day, row.count]));
+    const daily = [];
+    for (let i = 29; i >= 0; i -= 1) {
+      const day = shiftDate(today, -i);
+      daily.push({ date: day, count: dailyMap.get(day) ?? 0 });
+    }
+
+    const thisWeekRows = stmt.weekCategories.all(sevenDaysAgo, nowIso);
+    const lastWeekRows = stmt.weekCategories.all(fourteenDaysAgo, sevenDaysAgo);
+    const trendMap = new Map();
+    for (const row of thisWeekRows) {
+      trendMap.set(row.category, { category: row.category, thisWeek: row.count, lastWeek: 0 });
+    }
+    for (const row of lastWeekRows) {
+      const entry = trendMap.get(row.category) ?? { category: row.category, thisWeek: 0, lastWeek: 0 };
+      entry.lastWeek = row.count;
+      trendMap.set(row.category, entry);
+    }
+    const trends = Array.from(trendMap.values())
+      .map((entry) => ({ ...entry, delta: entry.thisWeek - entry.lastWeek }))
+      .sort((a, b) => b.delta - a.delta || b.thisWeek - a.thisWeek || a.category.localeCompare(b.category));
+
+    const patterns = aggregateReportPatterns(stmt.descriptions.all().map((row) => row.description));
+    const recentHandles = [
+      ...stmt.recentUpi.all(sevenDaysAgo).map((row) => ({
+        kind: "upi",
+        handle: row.handle,
+        count: row.count,
+        lastReported: row.lastReported,
+        category: row.category,
+      })),
+      ...stmt.recentPhone.all(sevenDaysAgo).map((row) => ({
+        kind: "phone",
+        handle: maskPhone(row.phone),
+        count: row.count,
+        lastReported: row.lastReported,
+        category: row.category,
+      })),
+    ]
+      .sort((a, b) => (a.lastReported < b.lastReported ? 1 : a.lastReported > b.lastReported ? -1 : 0))
+      .slice(0, 12);
+
+    res.json({
+      generatedAt: nowIso,
+      total: stmt.count.get().total,
+      patterns,
+      trends,
+      recentHandles,
+      daily,
+      dailyStart,
     });
   });
 

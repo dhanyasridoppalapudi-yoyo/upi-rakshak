@@ -11,6 +11,9 @@ data/
 safarsathi/
 .wrangler/
 
+# Local backup archives
+backups/
+
 # Local databases
 *.db
 *.db-shm

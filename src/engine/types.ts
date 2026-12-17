@@ -133,6 +133,37 @@ export interface ScoreExplanation {
   thresholds: Thresholds;
 }
 
+export type LanguageTier = "script" | "romanized" | "mixed";
+
+export interface LanguageHit {
+  code: string;
+  name: string;
+  script: string;
+  tier: LanguageTier;
+}
+
+export interface RegionalPhrase {
+  phrase: string;
+  language: string;
+  ruleId: string;
+}
+
+export type LanguageSummaryKey =
+  | "language.summary.clean"
+  | "language.summary.regional"
+  | "language.summary.mixed";
+
+/** Regional language detection and suspicious phrase evidence. */
+export interface LanguageAnalysis {
+  detected: LanguageHit[];
+  mixed: boolean;
+  transliterated: boolean;
+  phrases: RegionalPhrase[];
+  indicatorCount: number;
+  summaryKey: LanguageSummaryKey;
+  originalPreserved: boolean;
+}
+
 export interface AnalysisResult {
   id: string;
   inputType: InputType;
@@ -154,6 +185,8 @@ export interface AnalysisResult {
   model: ModelAssessment;
   ruleCount: number;
   version: string;
+  /** Present when regional language analysis ran on a text message. */
+  languageAnalysis?: LanguageAnalysis;
 }
 
 export interface AnalysisOptions {

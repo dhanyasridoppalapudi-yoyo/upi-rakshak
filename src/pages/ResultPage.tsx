@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy, History, Square, Volume2 } from "lucide-react";
 import AnalysisResultView from "../components/AnalysisResultView";
 import FeedbackPanel from "../components/FeedbackPanel";
+import LanguageAnalysisPanel from "../components/LanguageAnalysisPanel";
+import UpgradePdfButton from "../components/UpgradePdfButton";
 import { PageHeader } from "../components/ui";
 import { formatReportText, type AnalysisResult } from "../engine";
 import { useI18n, type TranslationKey } from "../i18n";
 import { formatDateTime } from "../lib/format";
 import { buildSpeechText } from "../lib/speech";
+import { buildBaseReport } from "../lib/report";
+import { useUpgradeT } from "../upgrade/i18n";
 import { loadLastResult } from "../lib/storage";
 import { isSpeechSynthesisSupported, speakText, stopSpeaking } from "../lib/voice";
 
@@ -39,6 +43,7 @@ async function copyText(text: string): Promise<boolean> {
 
 export default function ResultPage() {
   const { t, lang, language } = useI18n();
+  const tu = useUpgradeT();
   const [result] = useState<AnalysisResult | null>(() => loadLastResult());
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [speaking, setSpeaking] = useState(false);
@@ -116,6 +121,10 @@ export default function ResultPage() {
   };
 
   const sourceLabel = t(`result.input.${result.inputType}` as TranslationKey);
+  const detectedLanguage =
+    result.languageAnalysis && result.languageAnalysis.detected.length > 0
+      ? result.languageAnalysis.detected.map((hit) => hit.name).join(", ")
+      : language.englishName;
 
   return (
     <>
@@ -149,6 +158,10 @@ export default function ResultPage() {
               )}
               {copyStatus === "copied" ? t("common.copied") : t("common.copyReport")}
             </button>
+            <UpgradePdfButton
+              analysisId={result.id}
+              buildReport={() => buildBaseReport(currentResult, t, tu, detectedLanguage)}
+            />
             <a href="#/check/message" className="btn-primary">
               {t("common.checkAnother")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -177,6 +190,11 @@ export default function ResultPage() {
       <div className="container-page py-8 sm:py-10">
         <div className="mx-auto max-w-4xl">
           <AnalysisResultView result={result} />
+          {result.languageAnalysis && (
+            <div className="mt-5">
+              <LanguageAnalysisPanel analysis={result.languageAnalysis} />
+            </div>
+          )}
           <div className="mt-5">
             <FeedbackPanel result={result} />
           </div>

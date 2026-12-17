@@ -4,8 +4,10 @@ import {
   IndianRupee,
   KeyRound,
   Landmark,
+  LifeBuoy,
   Lock,
   MessageSquare,
+  MessagesSquare,
   PhoneCall,
   QrCode,
   Search,
@@ -15,6 +17,20 @@ import {
   Users,
 } from "lucide-react";
 import { useI18n, type TranslationKey } from "../i18n";
+import { useUpgradeT, type UpgradeKey } from "../upgrade/i18n";
+
+const TOOLS: Array<{
+  href: string;
+  title: UpgradeKey;
+  desc: UpgradeKey;
+  cta: UpgradeKey;
+  icon: typeof QrCode;
+}> = [
+  { href: "#/intent", title: "tools.intent.title", desc: "tools.intent.desc", cta: "tools.intent.cta", icon: QrCode },
+  { href: "#/conversation", title: "tools.conversation.title", desc: "tools.conversation.desc", cta: "tools.conversation.cta", icon: MessagesSquare },
+  { href: "#/before-pay", title: "tools.beforePay.title", desc: "tools.beforePay.desc", cta: "tools.beforePay.cta", icon: ShieldCheck },
+  { href: "#/emergency", title: "tools.emergency.title", desc: "tools.emergency.desc", cta: "tools.emergency.cta", icon: LifeBuoy },
+];
 
 const ACTIONS: Array<{
   href: string;
@@ -78,6 +94,7 @@ const SECRETS: Array<{
 
 export default function HomePage() {
   const { t } = useI18n();
+  const tu = useUpgradeT();
 
   return (
     <>
@@ -204,6 +221,72 @@ export default function HomePage() {
           </p>
         </div>
       </div>
+
+      <section className="container-page py-12 sm:py-14" aria-labelledby="tools-heading">
+        <div className="max-w-2xl">
+          <h2 id="tools-heading" className="section-heading">
+            {tu("tools.title")}
+          </h2>
+          <p className="mt-2 text-base text-muted">{tu("tools.subtitle")}</p>
+        </div>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TOOLS.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <a
+                key={tool.href}
+                href={tool.href}
+                className="group card flex flex-col p-5 transition-colors hover:border-navy-200"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy-50 text-navy-700">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-3 text-base leading-snug font-bold text-navy-900">{tu(tool.title)}</h3>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{tu(tool.desc)}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-navy-700">
+                  {tu(tool.cta)}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-white py-12 sm:py-14" aria-labelledby="already-scammed-heading">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 id="already-scammed-heading" className="section-heading">
+                {tu("emergency.title")}
+              </h2>
+              <p className="mt-2 text-base text-muted">{tu("emergency.subtitle")}</p>
+            </div>
+            <a href="#/emergency" className="btn-primary">
+              <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+              {tu("tools.emergency.cta")}
+            </a>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <a href="#/emergency" className="card block border-l-4 p-5 transition-colors hover:border-navy-200" style={{ borderLeftColor: "#A15C07" }}>
+              <h3 className="text-lg font-bold text-navy-900">{tu("emergency.optionA.title")}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{tu("emergency.optionA.step1")}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{tu("emergency.optionA.step2")}</p>
+            </a>
+            <a href="#/emergency" className="card block border-l-4 p-5 transition-colors hover:border-navy-200" style={{ borderLeftColor: "#B42318" }}>
+              <h3 className="text-lg font-bold text-navy-900">{tu("emergency.optionB.title")}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{tu("emergency.optionB.step1")}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="chip border-danger-border bg-danger-bg text-danger">1930</span>
+                <span className="chip border-navy-100 bg-navy-50 text-navy-800">cybercrime.gov.in</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <section className="container-page py-14 sm:py-16" aria-labelledby="steps-heading">
         <div className="max-w-2xl">

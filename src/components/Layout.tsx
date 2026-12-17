@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import { LANGUAGES, useI18n, type TranslationKey } from "../i18n";
 import { isLanguageCode } from "../i18n/languages";
+import { useUpgradeT } from "../upgrade/i18n";
+
+const TOOL_PATHS = ["/tools", "/intent", "/conversation", "/before-pay", "/emergency"];
 
 const NAV_ITEMS: Array<{ path: string; key: TranslationKey }> = [
   { path: "/", key: "nav.home" },
@@ -86,7 +89,9 @@ function Brand() {
 
 export function Layout({ path, children }: { path: string; children: ReactNode }) {
   const { t } = useI18n();
+  const tu = useUpgradeT();
   const [menuOpen, setMenuOpen] = useState(false);
+  const toolsActive = TOOL_PATHS.includes(path);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -133,6 +138,17 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
                 </a>
               );
             })}
+            <a
+              href="#/tools"
+              aria-current={toolsActive ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                toolsActive
+                  ? "bg-navy-50 text-navy-900"
+                  : "text-muted hover:bg-navy-50 hover:text-navy-900"
+              }`}
+            >
+              {tu("tools.nav")}
+            </a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -177,6 +193,16 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
                   </a>
                 );
               })}
+              <a
+                href="#/tools"
+                aria-current={toolsActive ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={`flex min-h-12 items-center rounded-xl px-4 text-base font-semibold ${
+                  toolsActive ? "bg-navy-50 text-navy-900" : "text-ink hover:bg-navy-50"
+                }`}
+              >
+                {tu("tools.nav")}
+              </a>
               <a
                 href="#/check/message"
                 onClick={() => setMenuOpen(false)}
